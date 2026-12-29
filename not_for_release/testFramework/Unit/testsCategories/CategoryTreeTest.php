@@ -262,6 +262,26 @@ class CategoryTreeTest extends zcUnitTestCase
         $this->assertStringContainsString('cd.language_id=2 ', $queries[1]);
     }
 
+    /**
+     * The sideboxes only check that some category is switched on, so they also ask for a tree when all main categories
+     * are off but a subcategory is on, or when only a subcategory is restricted to the requested product type.
+     */
+    public function testTreeIsEmptyWithoutAMainCategoryToStartFrom(): void
+    {
+        array_unshift($this->queryResponses, ['pattern' => '/c\.parent_id = 0\b/', 'rows' => []]);
+        $GLOBALS['cPath'] = '1_11';
+        $GLOBALS['cPath_array'] = [1, 11];
+
+        // Stop at the first PHP warning, or a tree without an end would only stop at the memory limit.
+        set_error_handler(static fn(int $level, string $message) => throw new \ErrorException($message));
+        try {
+            $this->assertSame([], (new \category_tree())->zen_category_tree());
+            $this->assertSame([], (new \category_tree())->zen_category_tree(3));
+        } finally {
+            restore_error_handler();
+        }
+    }
+
     public function testSingleCategoriesCanBeRenderedAfterTheTreeIsBuilt(): void
     {
         $tree = new \category_tree();

@@ -169,6 +169,12 @@ class category_tree extends base
                 }
             }
         }
+
+        // No main category is switched on, or none is restricted to this product type.
+        if ($first_element === null) {
+            return [];
+        }
+
         $row = 0;
         return $this->zen_show_category($first_element, $row);
     }
